@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>نظام تنظيم الشيفتات والإجازات</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --accent: #f59e0b;
+    --success: #059669;
+    --danger: #dc2626;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white; padding: 18px 14px; text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .header h1 { margin: 0 0 10px 0; font-size: 20px; font-weight: 800; }
+  .next-banner {
+    background: #fef3c7; color: #92400e; padding: 10px 14px; border-radius: 10px;
+    font-weight: 800; font-size: 15px; display: inline-block; max-width: 100%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .status-bar {
+    font-size: 12px; color: #cbd5e1; margin-top: 8px;
+    display: flex; justify-content: center; align-items: center; gap: 6px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
+  .dot.offline { background: #ef4444; }
+  .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .card-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0; }
+  select.year-select {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    font-weight: 700; background: #f8fafc; color: var(--text); font-size: 13px;
+  }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; min-width: 540px; font-size: 13px; }
+  th {
+    background: #f8fafc; color: var(--muted); font-weight: 700;
+    padding: 10px 8px; text-align: center; border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr.rank-1 { background: #fffbeb; }
+  .badge-rank {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: 12px;
+    background: #e2e8f0; color: #334155;
+  }
+  tr.rank-1 .badge-rank { background: #f59e0b; color: white; }
+  .emp-name { font-weight: 800; font-size: 14px; }
+  .hours-pill {
+    background: #eff6ff; color: #1d4ed8; font-weight: 800;
+    padding: 4px 10px; border-radius: 20px; display: inline-block;
+  }
+  .leave-box { font-size: 12px; line-height: 1.5; }
+  .leave-count { font-weight: 800; color: var(--text); }
+  .leave-dates { color: var(--muted); font-size: 11px; display: block; margin-top: 2px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 12px 16px; font-size: 15px;
+    font-weight: 800; cursor: pointer; width: 100%; transition: 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary-light); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-secondary { background: #e2e8f0; color: #334155; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; width: auto; }
+  .btn-edit { background: #dbeafe; color: #1e40af; }
+  .btn-del { background: #fee2e2; color: #b91c1c; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 13px; color: #334155; }
+  .form-control {
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+    font-size: 15px; background: white; color: var(--text);
+  }
+  .chips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .chip {
+    padding: 10px 8px; border-radius: 10px; border: 2px solid var(--border);
+    background: #f8fafc; text-align: center; cursor: pointer; font-weight: 700; font-size: 13px;
+  }
+  .chip.active { border-color: var(--primary-light); background: #eff6ff; color: var(--primary); }
+  .chip sub, .chip small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .info-box {
+    background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+    padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  .log-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    margin-bottom: 8px; background: #fafafa;
+  }
+  .log-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 700; }
+  .tag-annual { background: #dbeafe; color: #1e40af; }
+  .tag-sick { background: #fce7f3; color: #9d174d; }
+  .tag-locked { background: #f1f5f9; color: #64748b; }
+  .log-details { font-size: 13px; color: #334155; line-height: 1.5; }
+  .log-meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .hidden { display: none !important; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+  }
+  .modal-box {
+    background: white; border-radius: 14px; padding: 18px; width: 100%; max-width: 360px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>جدول تنظيم الشيفتات والإجازات</h1>
+  <div class="next-banner" id="nextBanner">جاري الاتصال بقاعدة البيانات...</div>
+  <div class="status-bar">
+    <span class="dot" id="connDot"></span>
+    <span id="connText">متصل أونلاين</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">الترتيب والأرصدة والإجازات</h2>
+      <div>
+        <label style="font-size:12px;color:var(--muted);font-weight:700;">إجازات سنة: </label>
+        <select id="yearFilter" class="year-select" onchange="renderAll()"></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الأولوية</th>
+            <th>الموظف</th>
+            <th>ساعات التغطية<br><small>(تراكمي)</small></th>
+            <th>إجازات سنوي<br><small>(السنة المختارة)</small></th>
+            <th>إجازات مرضي<br><small>(السنة المختارة)</small></th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="actionSection" class="card">
+    <button class="btn btn-primary" id="openFormBtn" onclick="requestAuth('add')">
+      + تسجيل إجازة جديدة
+    </button>
+
+    <div id="entryForm" class="hidden">
+      <div class="card-header">
+        <h3 class="card-title" id="formTitle">تسجيل إجازة جديدة</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeForm()">إلغاء</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">1. مين اللي بيسجل الحركة دلوقتي؟</label>
+        <div class="chips-grid" id="actorChips"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">2. نوع الإجازة:</label>
+        <div class="chips-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="chip active" id="typeAnnual" onclick="selectLeaveType('سنوي')">إجازة سنوي</div>
+          <div class="chip" id="typeSick" onclick="selectLeaveType('مرضي')">إجازة مرضي</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">3. اختر تاريخ الإجازة:</label>
+        <input type="date" id="leaveDate" class="form-control" onchange="onDateChange()">
+      </div>
+
+      <div class="form-group hidden" id="shiftGroup">
+        <label class="form-label" id="shiftLabel">4. اختر الشيفت:</label>
+        <div class="chips-grid" id="shiftChips"></div>
+      </div>
+
+      <div class="info-box hidden" id="shiftInfoBox"></div>
+
+      <div class="form-group hidden" id="coverGroup">
+        <label class="form-label">5. مين هينزل يغطي الشيفت؟ (مرتبين من الأقل ساعات):</label>
+        <div class="chips-grid" id="coverChips"></div>
+      </div>
+
+      <button class="btn btn-success hidden" id="saveBtn" onclick="saveRecord()">
+        حفظ وتحديث الجدول أونلاين
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">سجل الإجازات والتغطيات (<span id="logsCount">0</span>)</h2>
+    </div>
+    <div id="logsContainer"></div>
+  </div>
+</div>
+
+<div id="authModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px 0;color:var(--primary);">أدخل كلمة المرور للتعديل</h3>
+    <p style="margin:0 0 12px 0;font-size:13px;color:var(--muted);">مخصصة لفريق العمل فقط لمنع التعديل غير المصرح به.</p>
+    <input type="password" id="passInput" class="form-control" placeholder="كلمة المرور..." onkeydown="if(event.key==='Enter') confirmAuth()">
+    <div id="passError" style="color:var(--danger);font-size:12px;font-weight:700;margin-top:6px;" class="hidden">كلمة المرور غير صحيحة!</div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" onclick="confirmAuth()">تأكيد</button>
+      <button class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://time-holidays-default-rtdb.firebaseio.com";
+const PASSCODE = "ontime12345";
+
+const EMPLOYEES = ["صلاح", "لطفي", "حسين", "أصور", "حسن"];
+const INITIAL_HOURS = {
+  "صلاح": 185.5,
+  "لطفي": 185,
+  "حسين": 175.5,
+  "أصور": 174.5,
+  "حسن": 183.5
+};
+
+const SCHEDULE = {
+  5: [
+    { id: "fri1", label: "الجمعة (1 م - 6:30 م)", owner: "حسن", hours: 5.5 },
+    { id: "fri2", label: "الجمعة (6:30 م - 12 ص)", owner: "لطفي", hours: 5.5 }
+  ],
+  6: [
+    { id: "sat1", label: "السبت (9 ص - 5:30 م)", owner: "حسين", hours: 8.5 },
+    { id: "sat2", label: "السبت (5:30 م - 12 ص)", owner: "لطفي", hours: 6.5 }
+  ],
+  0: [
+    { id: "sun1", label: "الأحد (9 ص - 4:30 م)", owner: "لطفي", hours: 7.5 },
+    { id: "sun2", label: "الأحد (4:30 م - 12 ص)", owner: "حسن", hours: 7.5 }
+  ],
+  1: [
+    { id: "mon1", label: "الاثنين (9 ص - 4:30 م)", owner: "حسن", hours: 7.5 },
+    { id: "mon2", label: "الاثنين (4:30 م - 12 ص)", owner: "صلاح", hours: 7.5 }
+  ],
+  2: [
+    { id: "tue1", label: "الثلاثاء (9 ص - 4:30 م)", owner: "صلاح", hours: 7.5 },
+    { id: "tue2", label: "الثلاثاء (4:30 م - 12 ص)", owner: "أصور", hours: 7.5 }
+  ],
+  3: [
+    { id: "wed1", label: "الأربعاء (9 ص - 4:30 م)", owner: "حسين", hours: 7.5 },
+    { id: "wed2", label: "الأربعاء (4:30 م - 12 ص)", owner: "أصور", hours: 7.5 }
+  ],
+  4: [
+    { id: "thu1", label: "الخميس (9 ص - 4 م)", owner: "أصور", hours: 7 },
+    { id: "thu2", label: "الخميس (4 م - 7 م)", owner: "صلاح", hours: 3 },
+    { id: "thu3", label: "الخميس (7 م - 12 ص)", owner: "حسين", hours: 5 }
+  ]
+};
+
+const DAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+let records = [];
+let isUnlocked = false;
+let pendingAction = null;
+let editingId = null;
+
+let formState = {
+  actor: "",
+  leaveType: "سنوي",
+  date: "",
+  shift: null,
+  coverBy: ""
+};
+
+function getTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateDMY(iso) {
+  if (!iso) return "";
+  const p = iso.split("-");
+  return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
+}
+
+function initYears() {
+  const sel = document.getElementById("yearFilter");
+  const currentYear = new Date().getFullYear();
+  const years = new Set([currentYear, 2026, 2027, 2028]);
+  records.forEach(r => {
+    if (r.date) years.add(parseInt(r.date.split("-")[0], 10));
+  });
+  const sorted = Array.from(years).sort((a,b) => b - a);
+  const prev = sel.value || String(currentYear);
+  sel.innerHTML = sorted.map(y => `<option value="${y}" ${String(y)===prev?'selected':''}>${y}</option>`).join("");
+}
+
+async function fetchRecords() {
+  try {
+    const res = await fetch(`${DB_URL}/records.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    records = [];
+    if (data) {
+      Object.keys(data).forEach(key => {
+        if (data[key]) records.push({ ...data[key], id: key });
+      });
+    }
+    records.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+    setStatus(true);
+    initYears();
+    renderAll();
+  } catch (e) {
+    setStatus(false);
+    document.getElementById("nextBanner").textContent = "تعذر الاتصال بقاعدة البيانات - تحقق من الإنترنت";
+  }
+}
+
+function setStatus(online) {
+  const dot = document.getElementById("connDot");
+  const txt = document.getElementById("connText");
+  if (online) {
+    dot.classList.remove("offline");
+    txt.textContent = "متصل أونلاين (محدّث)";
+  } else {
+    dot.classList.add("offline");
+    txt.textContent = "غير متصل";
+  }
+}
+
+function calculateStats() {
+  const selectedYear = document.getElementById("yearFilter").value || String(new Date().getFullYear());
+  const stats = {};
+  EMPLOYEES.forEach(emp => {
+    stats[emp] = {
+      name: emp,
+      totalHours: INITIAL_HOURS[emp] || 0,
+      annualCount: 0,
+      annualDates: [],
+      sickCount: 0,
+      sickDates: []
+    };
+  });
+
+  records.forEach(r => {
+    const hrs = parseFloat(r.hours) || 0;
+    if (stats[r.coverBy]) {
+      stats[r.coverBy].totalHours += hrs;
+    }
+    const recYear = r.date ? r.date.split("-")[0] : "";
+    if (recYear === selectedYear && stats[r.owner]) {
+      const shortDate = formatDateDMY(r.date).slice(0, 5);
+      if (r.leaveType === "مرضي") {
+        stats[r.owner].sickCount += 1;
+        stats[r.owner].sickDates.push(shortDate);
+      } else {
+        stats[r.owner].annualCount += 1;
+        stats[r.owner].annualDates.push(shortDate);
+      }
+    }
+  });
+
+  return Object.values(stats).sort((a, b) => a.totalHours - b.totalHours);
+}
+
+function renderAll() {
+  const ranked = calculateStats();
+  if (ranked.length > 0) {
+    const first = ranked[0];
+    document.getElementById("nextBanner").textContent = `الدور القادم للتغطية: ${first.name} (${first.totalHours} ساعة)`;
+  }
+
+  const tbody = document.getElementById("summaryBody");
+  tbody.innerHTML = ranked.map((emp, idx) => {
+    const rank = idx + 1;
+    const annualDatesStr = emp.annualDates.length ? emp.annualDates.join(" ، ") : "-";
+    const sickDatesStr = emp.sickDates.length ? emp.sickDates.join(" ، ") : "-";
+    return `
+      <tr class="${rank === 1 ? 'rank-1' : ''}">
+        <td><span class="badge-rank">${rank}</span></td>
+        <td class="emp-name">${emp.name}</td>
+        <td><span class="hours-pill">${emp.totalHours} س</span></td>
+        <td class="leave-box">
+          <span class="leave-count">${emp.annualCount} يوم</span>
+          <span class="leave-dates">${annualDatesStr}</span>
+        </td>
+        <td class="leave-box">
+          <span class="leave-count">${emp.sickCount} يوم</span>
+          <span class="leave-dates">${sickDatesStr}</span>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const today = getTodayStr();
+  document.getElementById("logsCount").textContent = records.length;
+  const logsContainer = document.getElementById("logsContainer");
+  if (records.length === 0) {
+    logsContainer.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">لا توجد إجازات مسجلة حتى الآن.</div>`;
+    return;
+  }
+
+  logsContainer.innerHTML = records.map(r => {
+    const canModify = (r.date >= today);
+    const typeClass = r.leaveType === "مرضي" ? "tag-sick" : "tag-annual";
+    const metaText = r.updatedBy
+      ? `آخر تعديل: ${r.updatedBy} (${r.updatedAtStr || ""})`
+      : `سجّلها: ${r.createdBy || "-"} (${r.createdAtStr || ""})`;
+
+    return `
+      <div class="log-item">
+        <div class="log-top">
+          <span>${formatDateDMY(r.date)} — ${r.shiftLabel}</span>
+          <span class="tag ${typeClass}">${r.leaveType || "سنوي"}</span>
+        </div>
+        <div class="log-details">
+          صاحب الإجازة: <b>${r.owner}</b> &nbsp;|&nbsp; نزل مكانه: <b>${r.coverBy}</b> (${r.hours} ساعة)
+        </div>
+        <div class="log-meta">
+          <span>${metaText}</span>
+          <div>
+            ${canModify ? `
+              <button class="btn btn-edit btn-sm" onclick="requestAuth('edit', '${r.id}')">تعديل</button>
+              <button class="btn btn-del btn-sm" onclick="requestAuth('delete', '${r.id}')">حذف</button>
+            ` : `<span class="tag tag-locked">مؤكدة (مضى وقتها)</span>`}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function requestAuth(action, id = null) {
+  pendingAction = { action, id };
+  if (isUnlocked) {
+    executePendingAction();
+    return;
+  }
+  document.getElementById("passInput").value = "";
+  document.getElementById("passError").classList.add("hidden");
+  document.getElementById("authModal").classList.remove("hidden");
+  setTimeout(() => document.getElementById("passInput").focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById("authModal").classList.add("hidden");
+  pendingAction = null;
+}
+
+function confirmAuth() {
+  const val = document.getElementById("passInput").value.trim();
+  if (val === PASSCODE) {
+    isUnlocked = true;
+    document.getElementById("authModal").classList.add("hidden");
+    executePendingAction();
+  } else {
+    document.getElementById("passError").classList.remove("hidden");
+  }
+}
+
+function executePendingAction() {
+  if (!pendingAction) return;
+  const { action, id } = pendingAction;
+  pendingAction = null;
+  if (action === "add") openAddForm();
+  else if (action === "edit") openEditForm(id);
+  else if (action === "delete") deleteRecord(id);
+}
+
+function renderActorChips() {
+  const box = document.getElementById("actorChips");
+  box.innerHTML = EMPLOYEES.map(emp => `
+    <div class="chip ${formState.actor === emp ? 'active' : ''}" onclick="selectActor('${emp}')">${emp}</div>
+  `).join("");
+}
+
+function selectActor(emp) {
+  formState.actor = emp;
+  renderActorChips();
+  validateForm();
+}
+
+function selectLeaveType(type) {
+  formState.leaveType = type;
+  document.getElementById("typeAnnual").classList.toggle("active", type === "سنوي");
+  document.getElementById("typeSick").classList.toggle("active", type === "مرضي");
+}
+
+function openAddForm() {
+  editingId = null;
+  formState = { actor: "", leaveType: "سنوي", date: getTodayStr(), shift: null, coverBy: "" };
+  document.getElementById("formTitle").textContent = "تسجيل إجازة جديدة";
+  document.getElementById("openFormBtn").classList.add("hidden");
+  document.getElementById("entryForm").classList.remove("hidden");
+  renderActorChips();
+  selectLeaveType("سنوي");
+  document.getElementById("leaveDate").value = formState.date;
+  onDateChange();
+}
+
+function openEditForm(id) {
+  const rec = records.find(r => r.id === id);
+  if (!rec) return;
+  editingId = id;
+  formState = {
+    actor: rec.updatedBy || rec.createdBy || "",
+    leaveType: rec.leaveType || "سنوي",
+    date: rec.date,
+    shift: null,
+    coverBy: rec.coverBy
+  };
+  document.getElementById("formTitle").textContent = "تعديل الإجازة";
+  document.getElementById("openFormBtn").classList.add("hidden");
+  document.getElementById("entryForm").classList.remove("hidden");
+  renderActorChips();
+  selectLeaveType(formState.leaveType);
+  document.getElementById("leaveDate").value = rec.date;
+  onDateChange(rec.shiftId);
+}
+
+function closeForm() {
+  editingId = null;
+  document.getElementById("entryForm").classList.add("hidden");
+  document.getElementById("openFormBtn").classList.remove("hidden");
+}
+
+function onDateChange(preselectShiftId = null) {
+  const dateVal = document.getElementById("leaveDate").value;
+  formState.date = dateVal;
+  formState.shift = null;
+  if (!preselectShiftId) formState.coverBy = "";
+
+  const shiftGroup = document.getElementById("shiftGroup");
+  const infoBox = document.getElementById("shiftInfoBox");
+  const coverGroup = document.getElementById("coverGroup");
+
+  if (!dateVal) {
+    shiftGroup.classList.add("hidden");
+    infoBox.classList.add("hidden");
+    coverGroup.classList.add("hidden");
+    validateForm();
+    return;
+  }
+
+  const parts = dateVal.split("-");
+  const dObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+  const dow = dObj.getDay();
+  const shifts = SCHEDULE[dow] || [];
+
+  document.getElementById("shiftLabel").textContent = `4. اختر الشيفت (يوم ${DAY_NAMES[dow]}):`;
+  shiftGroup.classList.remove("hidden");
+
+  const shiftChips = document.getElementById("shiftChips");
+  shiftChips.innerHTML = shifts.map(s => `
+    <div class="chip ${preselectShiftId === s.id ? 'active' : ''}" id="sh_${s.id}" onclick='selectShift(${JSON.stringify(s)})'>
+      ${s.label}
+      <small>موظف الشيفت: ${s.owner} (${s.hours} س)</small>
+    </div>
+  `).join("");
+
+  if (preselectShiftId) {
+    const found = shifts.find(s => s.id === preselectShiftId);
+    if (found) selectShift(found, true);
+  } else {
+    infoBox.classList.add("hidden");
+    coverGroup.classList.add("hidden");
+  }
+  validateForm();
+}
+
+function selectShift(shiftObj, keepCover = false) {
+  formState.shift = shiftObj;
+  if (!keepCover) formState.coverBy = "";
+
+  document.querySelectorAll("#shiftChips .chip").forEach(c => c.classList.remove("active"));
+  const el = document.getElementById("sh_" + shiftObj.id);
+  if (el) el.classList.add("active");
+
+  const infoBox = document.getElementById("shiftInfoBox");
+  infoBox.innerHTML = `صاحب الإجازة: <b>${shiftObj.owner}</b> &nbsp;|&nbsp; مدة الشيفت: <b>${shiftObj.hours} ساعة</b>`;
+  infoBox.classList.remove("hidden");
+
+  const ranked = calculateStats().filter(e => e.name !== shiftObj.owner);
+  const coverChips = document.getElementById("coverChips");
+  coverChips.innerHTML = ranked.map((e, i) => `
+    <div class="chip ${formState.coverBy === e.name ? 'active' : ''}" onclick="selectCover('${e.name}')">
+      ${i === 0 ? '⭐ ' : ''}${e.name}
+      <small>رصيده: ${e.totalHours} س</small>
+    </div>
+  `).join("");
+
+  document.getElementById("coverGroup").classList.remove("hidden");
+  validateForm();
+}
+
+function selectCover(emp) {
+  formState.coverBy = emp;
+  const ranked = calculateStats().filter(e => e.name !== formState.shift.owner);
+  const coverChips = document.getElementById("coverChips");
+  coverChips.innerHTML = ranked.map((e, i) => `
+    <div class="chip ${formState.coverBy === e.name ? 'active' : ''}" onclick="selectCover('${e.name}')">
+      ${i === 0 ? '⭐ ' : ''}${e.name}
+      <small>رصيده: ${e.totalHours} س</small>
+    </div>
+  `).join("");
+  validateForm();
+}
+
+function validateForm() {
+  const ok = formState.actor && formState.date && formState.shift && formState.coverBy;
+  document.getElementById("saveBtn").classList.toggle("hidden", !ok);
+}
+
+function nowFormatted() {
+  const d = new Date();
+  return `${formatDateDMY(getTodayStr())} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+async function saveRecord() {
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "جاري الحفظ أونلاين...";
+
+  try {
+    if (editingId) {
+      const existing = records.find(r => r.id === editingId) || {};
+      const payload = {
+        ...existing,
+        date: formState.date,
+        shiftId: formState.shift.id,
+        shiftLabel: formState.shift.label,
+        owner: formState.shift.owner,
+        hours: formState.shift.hours,
+        coverBy: formState.coverBy,
+        leaveType: formState.leaveType,
+        updatedBy: formState.actor,
+        updatedAtStr: nowFormatted()
+      };
+      delete payload.id;
+      await fetch(`${DB_URL}/records/${editingId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      const payload = {
+        date: formState.date,
+        shiftId: formState.shift.id,
+        shiftLabel: formState.shift.label,
+        owner: formState.shift.owner,
+        hours: formState.shift.hours,
+        coverBy: formState.coverBy,
+        leaveType: formState.leaveType,
+        createdBy: formState.actor,
+        createdAtStr: nowFormatted(),
+        createdAt: Date.now()
+      };
+      await fetch(`${DB_URL}/records.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+    closeForm();
+    await fetchRecords();
+  } catch (e) {
+    alert("حدث خطأ أثناء الحفظ، تأكد من الاتصال بالإنترنت.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "حفظ وتحديث الجدول أونلاين";
+  }
+}
+
+async function deleteRecord(id) {
+  if (!confirm("هل أنت متأكد من حذف هذه الإجازة؟ سيتم خصم ساعاتها تلقائياً.")) return;
+  try {
+    await fetch(`${DB_URL}/records/${id}.json`, { method: "DELETE" });
+    await fetchRecords();
+  } catch (e) {
+    alert("تعذر الحذف، تحقق من الإنترنت.");
+  }
+}
+
+initYears();
+renderAll();
+fetchRecords();
+setInterval(fetchRecords, 15000);
+</script>
+</body>
+</html>
