@@ -16,6 +16,8 @@
     --success: #16a34a;
     --warning: #d97706;
     --danger: #dc2626;
+    --whatsapp: #25D366;
+    --whatsapp-dark: #128C7E;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font-size: 14px; }
@@ -120,14 +122,33 @@
     justify-content: center;
     gap: 8px;
     transition: 0.2s;
+    text-decoration: none;
   }
   .btn-primary { background: var(--primary); color: white; width: 100%; box-shadow: 0 3px 10px rgba(26,115,232,0.25); }
   .btn-primary:hover { background: var(--primary-dark); }
   .btn-success { background: var(--success); color: white; width: 100%; }
+  .btn-whatsapp { background: var(--whatsapp); color: white; width: 100%; box-shadow: 0 3px 10px rgba(37,211,102,0.25); }
+  .btn-whatsapp:hover { background: var(--whatsapp-dark); }
+  .btn-wa-sm { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
   .btn-outline { background: #f8fafc; color: var(--text); border: 1px solid #cbd5e1; }
   .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
   .btn-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
   .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  .wa-success-box {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .wa-success-title {
+    font-weight: 800;
+    color: #166534;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
 
   .auth-box {
     background: #eff6ff;
@@ -225,8 +246,8 @@
   }
   .b-annual { background: #e0f2fe; color: #0369a1; }
   .b-sick { background: #fef3c7; color: #b45309; }
-  .log-actions { display: flex; gap: 8px; margin-top: 8px; }
-  .locked-badge { font-size: 0.78rem; color: #64748b; background: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+  .log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .locked-badge { font-size: 0.78rem; color: #64748b; background: #e2e8f0; padding: 5px 8px; border-radius: 6px; font-weight: 600; }
 
   .year-select {
     padding: 5px 10px;
@@ -275,6 +296,14 @@
 
   <div class="card">
     <button id="open-form-btn" class="btn btn-primary">+ تسجيل إجازة جديدة</button>
+
+    <div id="wa-notify-box" class="wa-success-box hidden">
+      <div class="wa-success-title">✅ تم حفظ الإجازة بنجاح! أبلغ التيم الآن:</div>
+      <div style="display:flex; gap:8px;">
+        <a id="wa-share-link" href="#" target="_blank" class="btn btn-whatsapp" style="flex:3;">📲 إرسال إشعار الإجازة على واتساب</a>
+        <button type="button" onclick="document.getElementById('wa-notify-box').classList.add('hidden')" class="btn btn-outline" style="flex:1;">إغلاق</button>
+      </div>
+    </div>
 
     <div id="auth-section" class="auth-box hidden">
       <div style="font-weight:700; margin-bottom:8px; color:#1e3a8a;">🔒 أدخل كلمة المرور الموحدة للمتابعة</div>
@@ -341,6 +370,8 @@
 <script>
 const DB_URL = "https://time-holidays-default-rtdb.firebaseio.com";
 const UNIFIED_PASS = "ontime12345";
+const SITE_URL = "https://mohamedsalah1117777.github.io/time/";
+const PLACE_LABEL = "TIME";
 
 const EMPLOYEES = [
   { name: "صلاح", baseHours: 185.5 },
@@ -395,6 +426,28 @@ let formState = {
   leaveType: "سنوي",
   assignments: {}
 };
+
+function buildWhatsAppUrl(owner, leaveType, items, isEdit) {
+  const title = isEdit
+    ? `✏️ *تعديل إجازة - مكان ${PLACE_LABEL}*`
+    : `📋 *إشعار تسجيل إجازة - مكان ${PLACE_LABEL}*`;
+  let msg = `${title}\n`;
+  msg += `👤 *المهندس:* ${owner} (${leaveType})\n`;
+  items.forEach(item => {
+    msg += `\n📅 *${item.dayName} ${item.date}*\n`;
+    msg += `⏰ *الشيفت:* ${item.shiftLabel} (${item.hours} س)\n`;
+    msg += `🔄 *البديل:* ${item.coverBy || "غير محدد"}\n`;
+  });
+  msg += `\n🔗 *رابط المتابعة:*\n${SITE_URL}`;
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+}
+
+function shareRecordWhatsApp(recId) {
+  const rec = allRecords.find(r => r.id === recId);
+  if (!rec) return;
+  const url = buildWhatsAppUrl(rec.owner, rec.leaveType, [rec], false);
+  window.open(url, '_blank');
+}
 
 function parseLocalDate(dateStr) {
   if (!dateStr) return new Date();
@@ -558,12 +611,14 @@ function renderLogs() {
     const canModify = isEditableDate(rec.date);
     const badgeClass = rec.leaveType === "مرضي" ? "b-sick" : "b-annual";
     const coverText = rec.coverBy ? rec.coverBy : "غير محدد";
+    const waBtn = `<button class="btn btn-wa-sm btn-sm" onclick="shareRecordWhatsApp('${rec.id}')">📲 واتساب</button>`;
     const actionsHtml = canModify
       ? `<div class="log-actions">
+           ${waBtn}
            <button class="btn btn-edit btn-sm" onclick="requestModify('edit', '${rec.id}')">✏️ تعديل</button>
            <button class="btn btn-del btn-sm" onclick="requestModify('delete', '${rec.id}')">🗑️ حذف</button>
          </div>`
-      : `<div class="log-actions"><span class="locked-badge">🔒 مؤكدة</span></div>`;
+      : `<div class="log-actions">${waBtn}<span class="locked-badge">🔒 مؤكدة</span></div>`;
 
     return `
       <div class="log-item">
@@ -762,6 +817,7 @@ function pickSub(key, subName, btn) {
 
 function openCreateForm() {
   editingRecordId = null;
+  document.getElementById('wa-notify-box').classList.add('hidden');
   document.getElementById('form-mode-title').textContent = "📝 تسجيل إجازة جديدة";
   document.getElementById('range-dates-wrap').classList.remove('hidden');
   document.getElementById('single-date-wrap').classList.add('hidden');
@@ -780,6 +836,7 @@ function openEditForm(recId) {
   const rec = allRecords.find(r => r.id === recId);
   if (!rec) return;
   editingRecordId = recId;
+  document.getElementById('wa-notify-box').classList.add('hidden');
   document.getElementById('form-mode-title').textContent = `✏️ تعديل إجازة ${rec.owner} (${rec.date})`;
   document.getElementById('range-dates-wrap').classList.add('hidden');
   document.getElementById('single-date-wrap').classList.remove('hidden');
@@ -850,6 +907,11 @@ async function saveEntry() {
   saveBtn.disabled = true;
   saveBtn.textContent = "⏳ جاري الحفظ...";
 
+  const savedOwner = formState.owner;
+  const savedLeaveType = formState.leaveType;
+  const wasEdit = Boolean(editingRecordId);
+  const savedItems = items.map(i => ({ ...i }));
+
   try {
     const nowStr = new Date().toLocaleString('ar-EG');
     if (editingRecordId) {
@@ -892,7 +954,11 @@ async function saveEntry() {
         });
       }
     }
+
+    const waUrl = buildWhatsAppUrl(savedOwner, savedLeaveType, savedItems, wasEdit);
+    document.getElementById('wa-share-link').href = waUrl;
     closeEntryForm();
+    document.getElementById('wa-notify-box').classList.remove('hidden');
     await fetchRecords();
   } catch (e) {
     alert("تعذر الحفظ، تحقق من الاتصال بالإنترنت.");
