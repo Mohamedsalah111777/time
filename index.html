@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام تنظيم الشيفتات والإجازات</title>
+<title>نظام تنظيم الشيفتات والإجازات والتبديلات - TIME</title>
 <style>
   :root {
     --primary: #1a73e8;
@@ -22,7 +22,6 @@
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); font-size: 14px; }
   .container { max-width: 720px; margin: 0 auto; }
-  
   .header-card {
     background: linear-gradient(135deg, #1a73e8, #0d47a1);
     color: white;
@@ -33,6 +32,18 @@
     text-align: center;
   }
   .header-title { font-size: 1.25rem; font-weight: 700; margin: 0 0 10px 0; }
+  .sched-top-btn {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.45);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .sched-top-btn:hover { background: rgba(255,255,255,0.3); }
   .next-up-box {
     background: rgba(255,255,255,0.16);
     border: 1px solid rgba(255,255,255,0.3);
@@ -43,7 +54,6 @@
   }
   .next-up-label { font-size: 0.85rem; opacity: 0.9; display: block; margin-bottom: 4px; }
   .next-up-name { font-size: 1.3rem; font-weight: 800; color: #ffeb3b; }
-
   .card {
     background: var(--card);
     border-radius: 16px;
@@ -61,7 +71,6 @@
     align-items: center;
     color: #0f172a;
   }
-
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; text-align: center; }
   th {
@@ -79,6 +88,8 @@
     vertical-align: top;
   }
   tr:last-child td { border-bottom: none; }
+</style>
+<style>
   .rank-badge {
     display: inline-flex;
     align-items: center;
@@ -109,23 +120,25 @@
   }
   .date-chip.annual { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; }
   .date-chip.sick { background: #fef3c7; border-color: #fde68a; color: #b45309; }
-
+  .main-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn {
     border: none;
     border-radius: 12px;
-    padding: 12px 18px;
+    padding: 12px 14px;
     font-size: 0.95rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     transition: 0.2s;
     text-decoration: none;
   }
   .btn-primary { background: var(--primary); color: white; width: 100%; box-shadow: 0 3px 10px rgba(26,115,232,0.25); }
   .btn-primary:hover { background: var(--primary-dark); }
+  .btn-swap { background: #0d9488; color: white; width: 100%; box-shadow: 0 3px 10px rgba(13,148,136,0.25); }
+  .btn-swap:hover { background: #0f766e; }
   .btn-success { background: var(--success); color: white; width: 100%; }
   .btn-whatsapp { background: var(--whatsapp); color: white; width: 100%; box-shadow: 0 3px 10px rgba(37,211,102,0.25); }
   .btn-whatsapp:hover { background: var(--whatsapp-dark); }
@@ -134,7 +147,6 @@
   .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; }
   .btn-edit { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
   .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-
   .wa-success-box {
     background: #f0fdf4;
     border: 1.5px solid #86efac;
@@ -143,122 +155,54 @@
     margin-top: 12px;
     text-align: center;
   }
-  .wa-success-title {
-    font-weight: 800;
-    color: #166534;
-    margin-bottom: 10px;
-    font-size: 0.95rem;
-  }
-
-  .auth-box {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 14px;
-    padding: 16px;
-    margin-top: 12px;
-    text-align: center;
-  }
+  .wa-success-title { font-weight: 800; color: #166534; margin-bottom: 10px; font-size: 0.95rem; }
+  .auth-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
   .form-group { margin-bottom: 14px; text-align: right; }
   .form-label { display: block; font-weight: 700; margin-bottom: 6px; color: #334155; font-size: 0.9rem; }
-  .form-control {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    background: white;
-    color: var(--text);
-  }
+  .form-control { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; background: white; color: var(--text); }
   .form-control:focus { outline: none; border-color: var(--primary); }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
   .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
-  .choice-btn {
-    padding: 10px 8px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    background: white;
-    color: #334155;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    transition: 0.15s;
-  }
-  .choice-btn.active {
-    background: #eff6ff;
-    border-color: var(--primary);
-    color: var(--primary);
-    box-shadow: 0 2px 6px rgba(26,115,232,0.18);
-  }
-
-  .shift-assign-card {
-    background: #f8fafc;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  .shift-assign-hdr {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 1px dashed #cbd5e1;
-    font-weight: 700;
-    color: #0f172a;
-  }
+  .choice-btn { padding: 10px 8px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: white; color: #334155; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s; }
+  .choice-btn.active { background: #eff6ff; border-color: var(--primary); color: var(--primary); box-shadow: 0 2px 6px rgba(26,115,232,0.18); }
+  .shift-assign-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .shift-assign-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1; font-weight: 700; color: #0f172a; }
+  .split-btn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .split-btn.active { background: #7c3aed; color: #fff; border-color: #6d28d9; }
+  .split-box { background: #fff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 9px; margin-top: 8px; }
+  .split-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+  .hrs-num { width: 68px; padding: 4px 6px; border: 1.5px solid #cbd5e1; border-radius: 7px; text-align: center; font-weight: 700; color: var(--primary); }
   .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 6px; }
-  .sub-btn {
-    padding: 8px 6px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 8px;
-    background: white;
-    cursor: pointer;
-    text-align: center;
-    font-size: 0.85rem;
-  }
-  .sub-btn.active {
-    background: #dcfce7;
-    border-color: #16a34a;
-    color: #14532d;
-    font-weight: 700;
-  }
+  .sub-btn { padding: 8px 6px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: white; cursor: pointer; text-align: center; font-size: 0.85rem; }
+  .sub-btn.active { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
   .sub-btn .sub-hrs { display: block; font-size: 0.75rem; color: #64748b; margin-top: 2px; }
   .sub-btn.active .sub-hrs { color: #166534; }
-
-  .log-item {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-    background: #fafafa;
-  }
+  .swap-panel { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .swap-panel h4 { margin: 0 0 8px 0; color: #0f766e; font-size: 0.92rem; }
+  .log-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
   .log-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
   .log-main { font-weight: 700; font-size: 0.95rem; color: #0f172a; }
   .log-meta { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
-  .badge-type {
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    margin-left: 4px;
-  }
+  .badge-type { padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-left: 4px; }
   .b-annual { background: #e0f2fe; color: #0369a1; }
   .b-sick { background: #fef3c7; color: #b45309; }
+  .b-swap { background: #ccfbf1; color: #0f766e; }
   .log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
   .locked-badge { font-size: 0.78rem; color: #64748b; background: #e2e8f0; padding: 5px 8px; border-radius: 6px; font-weight: 600; }
-
-  .year-select {
-    padding: 5px 10px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    font-weight: 700;
-    background: white;
-    color: var(--text);
-  }
+  .year-select { padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: 700; background: white; color: var(--text); }
   .hidden { display: none !important; }
   .status-bar { text-align: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .modal-card { background: #fff; border-radius: 16px; max-width: 520px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+  .modal-hdr { background: var(--primary); color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-hdr h3 { margin: 0; font-size: 1.02rem; }
+  .modal-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .modal-body { padding: 14px; overflow-y: auto; }
+  .day-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; background: #f8fafc; }
+  .day-box.today { border: 2px solid var(--primary); background: #eff6ff; }
+  .day-hdr { font-weight: 800; color: #0f172a; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .sh-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; border-top: 1px dashed #cbd5e1; }
+  .sh-line:first-of-type { border-top: none; }
 </style>
 </head>
 <body>
@@ -266,7 +210,8 @@
   <div id="conn-status" class="status-bar">⏳ جاري الاتصال بقاعدة البيانات...</div>
 
   <div class="header-card">
-    <h1 class="header-title">📅 نظام تنظيم الشيفتات والإجازات</h1>
+    <h1 class="header-title">📅 نظام تنظيم الشيفتات والإجازات والتبديلات — TIME</h1>
+    <button type="button" id="open-sched-btn" class="sched-top-btn">📅 عرض الجدول الأسبوعي الكامل</button>
     <div class="next-up-box">
       <span class="next-up-label">صاحب الدور القادم للتغطية (الأقل ساعات)</span>
       <span id="next-up-display" class="next-up-name">جاري الحساب...</span>
@@ -295,12 +240,15 @@
   </div>
 
   <div class="card">
-    <button id="open-form-btn" class="btn btn-primary">+ تسجيل إجازة جديدة</button>
+    <div id="main-btns-wrap" class="main-action-grid">
+      <button id="open-form-btn" class="btn btn-primary">+ تسجيل إجازة جديدة</button>
+      <button id="open-swap-btn" class="btn btn-swap">🔄 تسجيل تبديل شيفت</button>
+    </div>
 
     <div id="wa-notify-box" class="wa-success-box hidden">
-      <div class="wa-success-title">✅ تم حفظ الإجازة بنجاح! أبلغ التيم الآن:</div>
+      <div id="wa-notify-title" class="wa-success-title">✅ تم الحفظ بنجاح! أبلغ التيم الآن:</div>
       <div style="display:flex; gap:8px;">
-        <a id="wa-share-link" href="#" target="_blank" class="btn btn-whatsapp" style="flex:3;">📲 إرسال إشعار الإجازة على واتساب</a>
+        <a id="wa-share-link" href="#" target="_blank" class="btn btn-whatsapp" style="flex:3;">📲 إرسال إشعار على واتساب</a>
         <button type="button" onclick="document.getElementById('wa-notify-box').classList.add('hidden')" class="btn btn-outline" style="flex:1;">إغلاق</button>
       </div>
     </div>
@@ -351,71 +299,138 @@
       </div>
 
       <div id="detected-shifts-area" class="form-group hidden">
-        <label class="form-label">4. شيفتاتك خلال هذه الفترة (اختر البديل لكل شيفت):</label>
+        <label class="form-label">4. شيفتاتك خلال هذه الفترة (اختر البديل أو قسّم الشيفت):</label>
         <div id="detected-shifts-list"></div>
       </div>
 
-      <button id="save-entry-btn" class="btn btn-success" style="margin-top:6px;">💾 حفظ واعتماد البيانات</button>
+      <button id="save-entry-btn" class="btn btn-success" style="margin-top:6px;">💾 حفظ واعتماد الإجازة</button>
+    </div>
+
+    <div id="swap-form" class="hidden" style="margin-top:14px; border-top:1px solid var(--border); padding-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-weight:800; font-size:1.05rem; color:#0f766e;">🔄 تسجيل تبديل شيفت (بدون ساعات)</span>
+        <button id="close-swap-btn" class="btn btn-outline btn-sm">إغلاق ✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نوع التبديل:</label>
+        <select id="swap-mode" class="form-control" onchange="toggleSwapMode()">
+          <option value="mutual">🔁 تبديل شيفت قصاد شيفت (مبادلة بين اتنين)</option>
+          <option value="oneway">🤝 تبديل شيفت واحد بدون مقابل (شيل شيفت)</option>
+        </select>
+      </div>
+
+      <div class="swap-panel">
+        <h4>1️⃣ الطرف الأول (صاحب الشيفت الأساسي):</h4>
+        <div class="row-2 form-group" style="margin-bottom:8px;">
+          <div>
+            <label class="form-label">المهندس:</label>
+            <select id="sw-emp1" class="form-control" onchange="updateSwapShifts(1)"></select>
+          </div>
+          <div>
+            <label class="form-label">تاريخ الشيفت:</label>
+            <input type="date" id="sw-date1" class="form-control" onchange="updateSwapShifts(1)">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">الشيفت:</label>
+          <select id="sw-shift1" class="form-control"></select>
+        </div>
+      </div>
+
+      <div id="swap-mutual-panel" class="swap-panel">
+        <h4>2️⃣ الطرف الثاني (الشيفت المقابل):</h4>
+        <div class="row-2 form-group" style="margin-bottom:8px;">
+          <div>
+            <label class="form-label">المهندس البديل:</label>
+            <select id="sw-emp2" class="form-control" onchange="updateSwapShifts(2)"></select>
+          </div>
+          <div>
+            <label class="form-label">تاريخ الشيفت المقابل:</label>
+            <input type="date" id="sw-date2" class="form-control" onchange="updateSwapShifts(2)">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">الشيفت المقابل:</label>
+          <select id="sw-shift2" class="form-control"></select>
+        </div>
+      </div>
+
+      <div id="swap-oneway-panel" class="swap-panel hidden">
+        <h4>2️⃣ المهندس اللي هيشيل الشيفت مكانه:</h4>
+        <select id="sw-emp2-one" class="form-control"></select>
+      </div>
+
+      <button id="save-swap-btn" class="btn btn-swap" style="margin-top:6px;">💾 حفظ واعتماد التبديل</button>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">
-      <span>📜 سجل الإجازات والتغطيات (<span id="log-year-title">2026</span>)</span>
+      <span>📜 سجل الإجازات والتبديلات (<span id="log-year-title">2026</span>)</span>
     </div>
     <div id="records-list"></div>
   </div>
 </div>
 
+<div id="sched-modal" class="modal-bg hidden" onclick="if(event.target===this) this.classList.add('hidden')">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <h3>📅 الجدول الأسبوعي الكامل — TIME</h3>
+      <button class="modal-close" onclick="document.getElementById('sched-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body" id="sched-modal-body"></div>
+  </div>
+</div>
 <script>
-const DB_URL = "https://time-holidays-default-rtdb.firebaseio.com";
+const DB_URL = "https://" + "time-holidays-default-rtdb" + ".firebaseio.com";
 const UNIFIED_PASS = "ontime12345";
-const SITE_URL = "https://mohamedsalah111777.github.io/time/";
+const SITE_URL = "https://" + "mohamedsalah111777.github.io/time/";
 const PLACE_LABEL = "TIME";
 
-const EMPLOYEES = [
+const EMPLOYEES = new Array(
   { name: "صلاح", baseHours: 185.5 },
   { name: "لطفي", baseHours: 185 },
   { name: "حسين", baseHours: 175.5 },
   { name: "أصور", baseHours: 174.5 },
   { name: "حسن", baseHours: 183.5 }
-];
+);
 
-const DAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const DAY_NAMES = new Array("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت");
+const DAYS_ORDER = new Array(5, 6, 0, 1, 2, 3, 4);
 
 const WEEKLY_SCHEDULE = {
-  5: [
+  5: new Array(
     { id: "fri1", label: "1:00 م - 6:30 م", owner: "حسن", hours: 5.5 },
     { id: "fri2", label: "6:30 م - 12:00 ص", owner: "لطفي", hours: 5.5 }
-  ],
-  6: [
+  ),
+  6: new Array(
     { id: "sat1", label: "9:00 ص - 5:30 م", owner: "حسين", hours: 8.5 },
     { id: "sat2", label: "5:30 م - 12:00 ص", owner: "لطفي", hours: 6.5 }
-  ],
-  0: [
+  ),
+  0: new Array(
     { id: "sun1", label: "9:00 ص - 4:30 م", owner: "لطفي", hours: 7.5 },
     { id: "sun2", label: "4:30 م - 12:00 ص", owner: "حسن", hours: 7.5 }
-  ],
-  1: [
+  ),
+  1: new Array(
     { id: "mon1", label: "9:00 ص - 4:30 م", owner: "حسن", hours: 7.5 },
     { id: "mon2", label: "4:30 م - 12:00 ص", owner: "صلاح", hours: 7.5 }
-  ],
-  2: [
+  ),
+  2: new Array(
     { id: "tue1", label: "9:00 ص - 4:30 م", owner: "صلاح", hours: 7.5 },
     { id: "tue2", label: "4:30 م - 12:00 ص", owner: "أصور", hours: 7.5 }
-  ],
-  3: [
+  ),
+  3: new Array(
     { id: "wed1", label: "9:00 ص - 4:30 م", owner: "حسين", hours: 7.5 },
     { id: "wed2", label: "4:30 م - 12:00 ص", owner: "أصور", hours: 7.5 }
-  ],
-  4: [
+  ),
+  4: new Array(
     { id: "thu1", label: "9:00 ص - 4:00 م", owner: "أصور", hours: 7 },
     { id: "thu2", label: "4:00 م - 7:00 م", owner: "صلاح", hours: 3 },
     { id: "thu3", label: "7:00 م - 12:00 ص", owner: "حسين", hours: 5 }
-  ]
+  )
 };
-
-let allRecords = [];
+let allRecords = new Array();
 let selectedYear = String(new Date().getFullYear());
 let isUnlocked = false;
 let pendingAction = null;
@@ -428,6 +443,18 @@ let formState = {
 };
 
 function buildWhatsAppUrl(owner, leaveType, items, isEdit) {
+  if (leaveType === "تبديل") {
+    let msg = `🔄 *إشعار تبديل شيفت - مكان ${PLACE_LABEL}*\n`;
+    msg += `_(تبديل ودي بين الزملاء - بدون احتساب ساعات)_\n`;
+    items.forEach(item => {
+      msg += `\n📅 *${item.dayName} ${item.date}*\n`;
+      msg += `⏰ *الشيفت:* ${item.shiftLabel}\n`;
+      msg += `👤 *الأساسي:* ${item.owner} ⬅️ *البديل:* ${item.coverBy}\n`;
+    });
+    msg += `\n🔗 *رابط المتابعة:*\n${SITE_URL}`;
+    return "https://" + "wa.me/" + String.fromCharCode(63) + "text=" + encodeURIComponent(msg);
+  }
+
   const title = isEdit
     ? `✏️ *تعديل إجازة - مكان ${PLACE_LABEL}*`
     : `📋 *إشعار تسجيل إجازة - مكان ${PLACE_LABEL}*`;
@@ -439,20 +466,20 @@ function buildWhatsAppUrl(owner, leaveType, items, isEdit) {
     msg += `🔄 *البديل:* ${item.coverBy || "غير محدد"}\n`;
   });
   msg += `\n🔗 *رابط المتابعة:*\n${SITE_URL}`;
-  return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  return "https://" + "wa.me/" + String.fromCharCode(63) + "text=" + encodeURIComponent(msg);
 }
 
 function shareRecordWhatsApp(recId) {
   const rec = allRecords.find(r => r.id === recId);
   if (!rec) return;
-  const url = buildWhatsAppUrl(rec.owner, rec.leaveType, [rec], false);
+  const url = buildWhatsAppUrl(rec.owner, rec.leaveType, new Array(rec), false);
   window.open(url, '_blank');
 }
 
 function parseLocalDate(dateStr) {
   if (!dateStr) return new Date();
   const parts = dateStr.split('-').map(Number);
-  return new Date(parts[0], parts[1] - 1, parts[2]);
+  return new Date(parts.at(0), parts.at(1) - 1, parts.at(2));
 }
 
 function formatDateISO(d) {
@@ -466,7 +493,7 @@ function formatShortDate(dateStr) {
   if (!dateStr) return "";
   const p = dateStr.split('-');
   if (p.length !== 3) return dateStr;
-  return `${p[2]}-${p[1]}`;
+  return `${p.at(2)}-${p.at(1)}`;
 }
 
 function normalizeRecord(id, raw) {
@@ -476,7 +503,7 @@ function normalizeRecord(id, raw) {
 
   const d = parseLocalDate(dateStr);
   const dow = d.getDay();
-  const dayName = raw.dayName || raw.day || DAY_NAMES[dow] || "";
+  const dayName = raw.dayName || raw.day || DAY_NAMES.at(dow) || "";
 
   const owner = raw.owner || raw.employee || raw.empName || raw.name || "غير محدد";
   const coverBy = raw.coverBy || raw.substitute || raw.sub || raw.replacement || raw.coveredBy || raw.alt || "";
@@ -486,7 +513,7 @@ function normalizeRecord(id, raw) {
   let shiftLabel = raw.shiftLabel || raw.shift || raw.shiftTime || "";
   let shiftId = raw.shiftId || "";
 
-  const dayShifts = WEEKLY_SCHEDULE[dow] || [];
+  const dayShifts = WEEKLY_SCHEDULE[dow] || new Array();
   if (!shiftLabel && shiftId) {
     const foundById = dayShifts.find(s => s.id === shiftId);
     if (foundById) shiftLabel = foundById.label;
@@ -496,8 +523,8 @@ function normalizeRecord(id, raw) {
     if (foundByOwner) {
       shiftLabel = foundByOwner.label;
       if (!shiftId) shiftId = foundByOwner.id;
-    } else if (dayShifts[0]) {
-      shiftLabel = dayShifts[0].label;
+    } else if (dayShifts.at(0)) {
+      shiftLabel = dayShifts.at(0).label;
     }
   }
 
@@ -511,43 +538,49 @@ function normalizeRecord(id, raw) {
     hours,
     shiftId,
     shiftLabel: shiftLabel || "شيفت مسجل",
+    note: raw.note || "",
     createdBy: raw.createdBy || raw.addedBy || owner,
     createdAt: raw.createdAt || raw.timestamp || ""
   };
 }
-
 function computeStats() {
   const map = {};
   EMPLOYEES.forEach(e => {
     map[e.name] = {
       name: e.name,
       totalHours: Number(e.baseHours),
-      annualDays: [],
-      sickDays: []
+      annualSet: new Set(),
+      sickSet: new Set()
     };
   });
 
   allRecords.forEach(rec => {
-    if (rec.coverBy && map[rec.coverBy]) {
+    if (rec.leaveType !== "تبديل" && rec.coverBy && map[rec.coverBy]) {
       map[rec.coverBy].totalHours = Math.round((map[rec.coverBy].totalHours + Number(rec.hours || 0)) * 100) / 100;
     }
-    if (rec.date && rec.date.startsWith(selectedYear) && map[rec.owner]) {
+    if (rec.leaveType !== "تبديل" && rec.date && rec.date.startsWith(selectedYear) && map[rec.owner]) {
       const shortD = formatShortDate(rec.date);
       if (rec.leaveType === "مرضي") {
-        map[rec.owner].sickDays.push(shortD);
+        map[rec.owner].sickSet.add(shortD);
       } else {
-        map[rec.owner].annualDays.push(shortD);
+        map[rec.owner].annualSet.add(shortD);
       }
     }
   });
 
-  return Object.values(map).sort((a, b) => a.totalHours - b.totalHours);
+  return Object.values(map)
+    .map(item => ({
+      ...item,
+      annualDays: Array.from(item.annualSet),
+      sickDays: Array.from(item.sickSet)
+    }))
+    .sort((a, b) => a.totalHours - b.totalHours);
 }
 
 function renderDashboard() {
   const sorted = computeStats();
   if (sorted.length > 0) {
-    const minHrs = sorted[0].totalHours;
+    const minHrs = sorted.at(0).totalHours;
     const nextOnes = sorted.filter(s => s.totalHours === minHrs).map(s => `${s.name} (${s.totalHours} س)`);
     document.getElementById('next-up-display').textContent = nextOnes.join(" / ");
   }
@@ -578,7 +611,7 @@ function renderDashboard() {
 }
 
 function renderYearOptions() {
-  const years = new Set([String(new Date().getFullYear())]);
+  const years = new Set(new Array(String(new Date().getFullYear())));
   allRecords.forEach(r => {
     if (r.date && r.date.length >= 4) years.add(r.date.substring(0, 4));
   });
@@ -603,19 +636,23 @@ function renderLogs() {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   if (yearRecords.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">لا توجد إجازات مسجلة لعام ${selectedYear} حتى الآن.</div>`;
+    listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:16px;">لا توجد إجازات أو تبديلات مسجلة لعام ${selectedYear} حتى الآن.</div>`;
     return;
   }
 
   listEl.innerHTML = yearRecords.map(rec => {
     const canModify = isEditableDate(rec.date);
-    const badgeClass = rec.leaveType === "مرضي" ? "b-sick" : "b-annual";
+    const isSwap = rec.leaveType === "تبديل";
+    const badgeClass = isSwap ? "b-swap" : (rec.leaveType === "مرضي" ? "b-sick" : "b-annual");
     const coverText = rec.coverBy ? rec.coverBy : "غير محدد";
+    const titlePrefix = isSwap ? `تبديل ${rec.owner}` : `إجازة ${rec.owner}`;
+    const hrsText = isSwap ? `(بدون ساعات)` : `(${rec.hours} س)`;
     const waBtn = `<button class="btn btn-wa-sm btn-sm" onclick="shareRecordWhatsApp('${rec.id}')">📲 واتساب</button>`;
+    const editBtn = (!isSwap && canModify) ? `<button class="btn btn-edit btn-sm" onclick="requestModify('edit', '${rec.id}')">✏️ تعديل</button>` : "";
     const actionsHtml = canModify
       ? `<div class="log-actions">
            ${waBtn}
-           <button class="btn btn-edit btn-sm" onclick="requestModify('edit', '${rec.id}')">✏️ تعديل</button>
+           ${editBtn}
            <button class="btn btn-del btn-sm" onclick="requestModify('delete', '${rec.id}')">🗑️ حذف</button>
          </div>`
       : `<div class="log-actions">${waBtn}<span class="locked-badge">🔒 مؤكدة</span></div>`;
@@ -625,16 +662,54 @@ function renderLogs() {
         <div class="log-top">
           <div class="log-main">
             <span class="badge-type ${badgeClass}">${rec.leaveType}</span>
-            إجازة ${rec.owner} - بتاريخ ${rec.date} (${rec.dayName})
+            ${titlePrefix} - بتاريخ ${rec.date} (${rec.dayName})
           </div>
         </div>
         <div class="log-meta">
-          الشيفت: <strong>${rec.shiftLabel}</strong> (${rec.hours} س) | البديل: <strong>${coverText}</strong> | سجلها: ${rec.createdBy}
+          الشيفت: <strong>${rec.shiftLabel}</strong> ${hrsText} | البديل: <strong>${coverText}</strong> | ${rec.note ? rec.note + " | " : ""}سجلها: ${rec.createdBy}
         </div>
         ${actionsHtml}
       </div>
     `;
   }).join('');
+}
+
+function openFullSchedule() {
+  const now = new Date();
+  const todayDow = now.getDay();
+  const diffToFri = (todayDow - 5 + 7) % 7;
+  const weekFri = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToFri);
+
+  let html = "";
+  DAYS_ORDER.forEach((dow, idx) => {
+    const dayDate = new Date(weekFri.getFullYear(), weekFri.getMonth(), weekFri.getDate() + idx);
+    const dStr = formatDateISO(dayDate);
+    const isToday = dow === todayDow;
+    const shifts = WEEKLY_SCHEDULE[dow] || new Array();
+    const lines = shifts.map(sh => {
+      const covList = allRecords.filter(r => r.date === dStr && r.shiftId === sh.id && r.coverBy);
+      let dispOwn = sh.owner;
+      if (covList.length > 0) {
+        const names = Array.from(new Set(covList.map(c => c.coverBy))).join(" / ");
+        const lbl = covList.at(0).leaveType === "تبديل" ? "تبديل مع" : "بديل";
+        dispOwn = `${names} <span style="font-size:0.78rem;color:#d97706;">(${lbl} ${sh.owner})</span>`;
+      }
+      return `<div class="sh-line"><span>⏰ ${sh.label}</span><strong style="color:#16a34a;">${dispOwn}</strong></div>`;
+    }).join("");
+
+    html += `
+      <div class="day-box ${isToday ? "today" : ""}">
+        <div class="day-hdr">
+          <span>${DAY_NAMES.at(dow)} (${dStr})</span>
+          ${isToday ? '<span style="color:var(--primary);font-size:0.8rem;">اليوم</span>' : ""}
+        </div>
+        ${lines}
+      </div>
+    `;
+  });
+
+  document.getElementById('sched-modal-body').innerHTML = html;
+  document.getElementById('sched-modal').classList.remove('hidden');
 }
 
 async function fetchRecords() {
@@ -643,7 +718,7 @@ async function fetchRecords() {
     const res = await fetch(`${DB_URL}/records.json?t=${Date.now()}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    const list = [];
+    const list = new Array();
     if (data && typeof data === 'object') {
       Object.keys(data).forEach(key => {
         const norm = normalizeRecord(key, data[key]);
@@ -659,7 +734,6 @@ async function fetchRecords() {
     statusEl.style.color = "#dc2626";
   }
 }
-
 function initEmployeeChoices() {
   const wrap = document.getElementById('emp-choices');
   wrap.innerHTML = EMPLOYEES.map(e => `
@@ -692,8 +766,8 @@ function updateDetectedShifts() {
     if (!dStr) { area.classList.add('hidden'); return; }
     const d = parseLocalDate(dStr);
     const dow = d.getDay();
-    const dayName = DAY_NAMES[dow];
-    const dayShifts = WEEKLY_SCHEDULE[dow] || [];
+    const dayName = DAY_NAMES.at(dow);
+    const dayShifts = WEEKLY_SCHEDULE[dow] || new Array();
     const ownerShifts = dayShifts.filter(s => s.owner === formState.owner);
     const targetShifts = ownerShifts.length > 0 ? ownerShifts : dayShifts;
 
@@ -707,14 +781,16 @@ function updateDetectedShifts() {
           shiftId: sh.id,
           shiftLabel: sh.label,
           hours: sh.hours,
+          isSplit: false,
+          singleHours: rec ? Number(rec.hours) : sh.hours,
           coverBy: (rec && rec.coverBy && rec.coverBy !== formState.owner) ? rec.coverBy : ""
         };
       }
-      const chosenSub = formState.assignments[key].coverBy;
+      const item = formState.assignments[key];
       const subBtns = sortedEmps
         .filter(e => e.name !== formState.owner)
         .map(e => `
-          <button type="button" class="sub-btn ${chosenSub === e.name ? 'active' : ''}" onclick="pickSub('${key}', '${e.name}', this)">
+          <button type="button" class="sub-btn ${item.coverBy === e.name ? 'active' : ''}" onclick="pickPartSub('${key}', 0, '${e.name}', this)">
             ${e.name}
             <span class="sub-hrs">${e.totalHours} س</span>
           </button>
@@ -724,10 +800,13 @@ function updateDetectedShifts() {
         <div class="shift-assign-card">
           <div class="shift-assign-hdr">
             <span>📅 ${dayName} (${dStr})</span>
-            <span>⏰ ${sh.label} (${sh.hours} س)</span>
+            <span>⏰ ${sh.label}</span>
+          </div>
+          <div style="margin-bottom:8px; font-size:0.84rem; font-weight:700;">
+            عدد الساعات: <input type="number" step="0.25" min="0.25" max="24" class="hrs-num" value="${item.singleHours}" onchange="updateEditHours('${key}', this.value)"> س
           </div>
           <div style="font-size:0.82rem; color:#475569; margin-bottom:6px; font-weight:600;">اختر الموظف البديل:</div>
-          <div class="sub-grid">${subBtns}</div>
+          <div class="sub-grid" id="grid-0-${key}">${subBtns}</div>
         </div>
       `;
     }).join('');
@@ -749,14 +828,14 @@ function updateDetectedShifts() {
     return;
   }
 
-  const found = [];
+  const found = new Array();
   const cur = new Date(startD);
   let guard = 0;
   while (cur <= endD && guard < 60) {
     const dow = cur.getDay();
     const dStr = formatDateISO(cur);
-    const dayName = DAY_NAMES[dow];
-    const shifts = (WEEKLY_SCHEDULE[dow] || []).filter(s => s.owner === formState.owner);
+    const dayName = DAY_NAMES.at(dow);
+    const shifts = (WEEKLY_SCHEDULE[dow] || new Array()).filter(s => s.owner === formState.owner);
     shifts.forEach(sh => {
       found.push({
         key: `${dStr}_${sh.id}`,
@@ -778,43 +857,108 @@ function updateDetectedShifts() {
     return;
   }
 
+  const candidates = sortedEmps.filter(e => e.name !== formState.owner);
   const nextAssignments = {};
-  list.innerHTML = found.map(item => {
-    const prevSub = formState.assignments[item.key] ? formState.assignments[item.key].coverBy : "";
-    nextAssignments[item.key] = { ...item, coverBy: prevSub };
 
-    const subBtns = sortedEmps
-      .filter(e => e.name !== formState.owner)
-      .map(e => `
-        <button type="button" class="sub-btn ${prevSub === e.name ? 'active' : ''}" onclick="pickSub('${item.key}', '${e.name}', this)">
-          ${e.name}
-          <span class="sub-hrs">${e.totalHours} س</span>
-        </button>
-      `).join('');
+  list.innerHTML = found.map(item => {
+    const prev = formState.assignments[item.key];
+    const half1 = Number((item.hours / 2).toFixed(2));
+    const half2 = Number((item.hours - half1).toFixed(2));
+    const obj = prev ? prev : {
+      ...item,
+      isSplit: false,
+      coverBy: "",
+      cover1: "",
+      hours1: half1,
+      cover2: "",
+      hours2: half2
+    };
+    nextAssignments[item.key] = obj;
+
+    const buildBtns = (partNum, chosen) => candidates.map(e => `
+      <button type="button" class="sub-btn ${chosen === e.name ? 'active' : ''}" onclick="pickPartSub('${item.key}', ${partNum}, '${e.name}', this)">
+        ${e.name}
+        <span class="sub-hrs">${e.totalHours} س</span>
+      </button>
+    `).join('');
 
     return `
       <div class="shift-assign-card">
         <div class="shift-assign-hdr">
-          <span>📅 ${item.dayName} (${item.date})</span>
-          <span>⏰ ${item.shiftLabel} (${item.hours} س)</span>
+          <span>📅 ${item.dayName} (${item.date}) — ${item.shiftLabel} (${item.hours} س)</span>
+          <button type="button" class="split-btn ${obj.isSplit ? 'active' : ''}" id="sp-btn-${item.key}" onclick="toggleTimeSplit('${item.key}')">
+            ${obj.isSplit ? '↩️ إلغاء التقسيم' : '✂️ تقسيم الشيفت على بديلين'}
+          </button>
         </div>
-        <div style="font-size:0.82rem; color:#475569; margin-bottom:6px; font-weight:600;">اختر الموظف البديل:</div>
-        <div class="sub-grid">${subBtns}</div>
+
+        <div id="mode-single-${item.key}" class="${obj.isSplit ? 'hidden' : ''}">
+          <div style="font-size:0.82rem; color:#475569; margin-bottom:6px; font-weight:600;">اختر الموظف البديل:</div>
+          <div class="sub-grid" id="grid-0-${item.key}">${buildBtns(0, obj.coverBy)}</div>
+        </div>
+
+        <div id="mode-split-${item.key}" class="${obj.isSplit ? '' : 'hidden'}">
+          <div class="split-box">
+            <div class="split-hdr">
+              <span>🔹 البديل الأول (النصف الأول):</span>
+              <span>الساعات: <input type="number" step="0.25" min="0.25" max="${item.hours - 0.25}" class="hrs-num" id="th1-${item.key}" value="${obj.hours1}" onchange="updateTimeSplitHrs('${item.key}', 1, this.value)"> س</span>
+            </div>
+            <div class="sub-grid" id="grid-1-${item.key}">${buildBtns(1, obj.cover1)}</div>
+          </div>
+
+          <div class="split-box">
+            <div class="split-hdr">
+              <span>🔸 البديل الثاني (النصف الثاني):</span>
+              <span>الساعات: <input type="number" step="0.25" min="0.25" max="${item.hours - 0.25}" class="hrs-num" id="th2-${item.key}" value="${obj.hours2}" onchange="updateTimeSplitHrs('${item.key}', 2, this.value)"> س</span>
+            </div>
+            <div class="sub-grid" id="grid-2-${item.key}">${buildBtns(2, obj.cover2)}</div>
+          </div>
+        </div>
       </div>
     `;
   }).join('');
   formState.assignments = nextAssignments;
 }
 
-function pickSub(key, subName, btn) {
-  if (formState.assignments[key]) {
-    formState.assignments[key].coverBy = subName;
-  }
-  const card = btn.closest('.shift-assign-card');
-  card.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+function toggleTimeSplit(key) {
+  const obj = formState.assignments[key];
+  if (!obj) return;
+  obj.isSplit = !obj.isSplit;
+  document.getElementById(`mode-single-${key}`).classList.toggle('hidden', obj.isSplit);
+  document.getElementById(`mode-split-${key}`).classList.toggle('hidden', !obj.isSplit);
+  const btn = document.getElementById(`sp-btn-${key}`);
+  btn.classList.toggle('active', obj.isSplit);
+  btn.textContent = obj.isSplit ? '↩️ إلغاء التقسيم' : '✂️ تقسيم الشيفت على بديلين';
+}
+
+function pickPartSub(key, partNum, subName, btn) {
+  const obj = formState.assignments[key];
+  if (!obj) return;
+  if (partNum === 0) obj.coverBy = subName;
+  if (partNum === 1) obj.cover1 = subName;
+  if (partNum === 2) obj.cover2 = subName;
+  const grid = document.getElementById(`grid-${partNum}-${key}`);
+  grid.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
 
+function updateEditHours(key, val) {
+  if (formState.assignments[key]) formState.assignments[key].singleHours = Number(val) || 0;
+}
+
+function updateTimeSplitHrs(key, partNum, val) {
+  const obj = formState.assignments[key];
+  if (!obj) return;
+  const num = Math.max(0.25, Math.min(obj.hours - 0.25, Number(val) || 0));
+  if (partNum === 1) {
+    obj.hours1 = num;
+    obj.hours2 = Number((obj.hours - num).toFixed(2));
+  } else {
+    obj.hours2 = num;
+    obj.hours1 = Number((obj.hours - num).toFixed(2));
+  }
+  document.getElementById(`th1-${key}`).value = obj.hours1;
+  document.getElementById(`th2-${key}`).value = obj.hours2;
+}
 function openCreateForm() {
   editingRecordId = null;
   document.getElementById('wa-notify-box').classList.add('hidden');
@@ -829,7 +973,50 @@ function openCreateForm() {
   selectLeaveType("سنوي", document.querySelector('[data-ltype="سنوي"]'));
   updateDetectedShifts();
   document.getElementById('entry-form').classList.remove('hidden');
-  document.getElementById('open-form-btn').classList.add('hidden');
+  document.getElementById('swap-form').classList.add('hidden');
+  document.getElementById('main-btns-wrap').classList.add('hidden');
+}
+
+function openSwapForm() {
+  document.getElementById('wa-notify-box').classList.add('hidden');
+  const opts = EMPLOYEES.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+  document.getElementById('sw-emp1').innerHTML = opts;
+  document.getElementById('sw-emp2').innerHTML = opts;
+  document.getElementById('sw-emp2-one').innerHTML = opts;
+  if (EMPLOYEES.length > 1) {
+    document.getElementById('sw-emp2').selectedIndex = 1;
+    document.getElementById('sw-emp2-one').selectedIndex = 1;
+  }
+  const todayStr = formatDateISO(new Date());
+  document.getElementById('sw-date1').value = todayStr;
+  document.getElementById('sw-date2').value = todayStr;
+  toggleSwapMode();
+  updateSwapShifts(1);
+  updateSwapShifts(2);
+  document.getElementById('swap-form').classList.remove('hidden');
+  document.getElementById('entry-form').classList.add('hidden');
+  document.getElementById('main-btns-wrap').classList.add('hidden');
+}
+
+function toggleSwapMode() {
+  const mode = document.getElementById('swap-mode').value;
+  document.getElementById('swap-mutual-panel').classList.toggle('hidden', mode !== 'mutual');
+  document.getElementById('swap-oneway-panel').classList.toggle('hidden', mode !== 'oneway');
+}
+
+function updateSwapShifts(sideNum) {
+  const emp = document.getElementById(`sw-emp${sideNum}`).value;
+  const dStr = document.getElementById(`sw-date${sideNum}`).value;
+  const sel = document.getElementById(`sw-shift${sideNum}`);
+  if (!dStr) { sel.innerHTML = `<option value="">اختر التاريخ</option>`; return; }
+  const dt = parseLocalDate(dStr);
+  const dayShifts = WEEKLY_SCHEDULE[dt.getDay()] || new Array();
+  const matched = dayShifts.filter(s => s.owner === emp);
+  if (matched.length === 0) {
+    sel.innerHTML = `<option value="">لا يوجد شيفت لـ ${emp} في هذا اليوم</option>`;
+  } else {
+    sel.innerHTML = matched.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+  }
 }
 
 function openEditForm(recId) {
@@ -852,18 +1039,21 @@ function openEditForm(recId) {
 
   const keys = Object.keys(formState.assignments);
   if (keys.length > 0 && rec.coverBy) {
-    formState.assignments[keys[0]].coverBy = rec.coverBy;
+    formState.assignments[keys.at(0)].coverBy = rec.coverBy;
+    formState.assignments[keys.at(0)].singleHours = Number(rec.hours);
     updateDetectedShifts();
   }
 
   document.getElementById('entry-form').classList.remove('hidden');
-  document.getElementById('open-form-btn').classList.add('hidden');
+  document.getElementById('swap-form').classList.add('hidden');
+  document.getElementById('main-btns-wrap').classList.add('hidden');
   document.getElementById('entry-form').scrollIntoView({ behavior: 'smooth' });
 }
 
 function closeEntryForm() {
   document.getElementById('entry-form').classList.add('hidden');
-  document.getElementById('open-form-btn').classList.remove('hidden');
+  document.getElementById('swap-form').classList.add('hidden');
+  document.getElementById('main-btns-wrap').classList.remove('hidden');
   editingRecordId = null;
 }
 
@@ -881,7 +1071,7 @@ function requestModify(action, recId) {
 }
 
 async function deleteRecord(recId) {
-  if (!confirm("هل أنت متأكد من حذف هذه الإجازة؟ سيتم خصم ساعات التغطية تلقائياً.")) return;
+  if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) return;
   try {
     await fetch(`${DB_URL}/records/${recId}.json`, { method: 'DELETE' });
     await fetchRecords();
@@ -890,6 +1080,73 @@ async function deleteRecord(recId) {
   }
 }
 
+async function saveSwapEntry() {
+  const mode = document.getElementById('swap-mode').value;
+  const emp1 = document.getElementById('sw-emp1').value;
+  const dStr1 = document.getElementById('sw-date1').value;
+  const shId1 = document.getElementById('sw-shift1').value;
+
+  if (!dStr1 || !shId1) {
+    alert("يرجى اختيار تاريخ وشيفت صحيحين للطرف الأول.");
+    return;
+  }
+  const dt1 = parseLocalDate(dStr1);
+  const sh1 = (WEEKLY_SCHEDULE[dt1.getDay()] || new Array()).find(s => s.id === shId1);
+  const nowStr = new Date().toLocaleString('ar-EG');
+  const payloads = new Array();
+
+  if (mode === 'mutual') {
+    const emp2 = document.getElementById('sw-emp2').value;
+    const dStr2 = document.getElementById('sw-date2').value;
+    const shId2 = document.getElementById('sw-shift2').value;
+    if (emp1 === emp2) { alert("لا يمكن التبديل مع نفس المهندس!"); return; }
+    if (!dStr2 || !shId2) { alert("يرجى اختيار تاريخ وشيفت صحيحين للطرف الثاني."); return; }
+    const dt2 = parseLocalDate(dStr2);
+    const sh2 = (WEEKLY_SCHEDULE[dt2.getDay()] || new Array()).find(s => s.id === shId2);
+
+    payloads.push({
+      date: dStr1, dayName: DAY_NAMES.at(dt1.getDay()), owner: emp1, coverBy: emp2,
+      leaveType: "تبديل", hours: 0, shiftId: sh1.id, shiftLabel: sh1.label,
+      note: `تبديل قصاد شيفت ${dStr2}`, createdBy: `${emp1} / ${emp2}`, createdAt: nowStr
+    });
+    payloads.push({
+      date: dStr2, dayName: DAY_NAMES.at(dt2.getDay()), owner: emp2, coverBy: emp1,
+      leaveType: "تبديل", hours: 0, shiftId: sh2.id, shiftLabel: sh2.label,
+      note: `تبديل قصاد شيفت ${dStr1}`, createdBy: `${emp1} / ${emp2}`, createdAt: nowStr
+    });
+  } else {
+    const emp2 = document.getElementById('sw-emp2-one').value;
+    if (emp1 === emp2) { alert("لا يمكن التبديل مع نفس المهندس!"); return; }
+    payloads.push({
+      date: dStr1, dayName: DAY_NAMES.at(dt1.getDay()), owner: emp1, coverBy: emp2,
+      leaveType: "تبديل", hours: 0, shiftId: sh1.id, shiftLabel: sh1.label,
+      note: "تبديل بدون مقابل", createdBy: `${emp1} / ${emp2}`, createdAt: nowStr
+    });
+  }
+
+  const btn = document.getElementById('save-swap-btn');
+  btn.disabled = true;
+  btn.textContent = "⏳ جاري الحفظ...";
+  try {
+    for (const p of payloads) {
+      await fetch(`${DB_URL}/records.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(p)
+      });
+    }
+    document.getElementById('wa-share-link').href = buildWhatsAppUrl(emp1, "تبديل", payloads, false);
+    document.getElementById('wa-notify-title').textContent = "✅ تم تسجيل التبديل بنجاح (بدون ساعات)!";
+    closeEntryForm();
+    document.getElementById('wa-notify-box').classList.remove('hidden');
+    await fetchRecords();
+  } catch (e) {
+    alert("تعذر الحفظ، تحقق من الاتصال بالإنترنت.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 حفظ واعتماد التبديل";
+  }
+}
 async function saveEntry() {
   const items = Object.values(formState.assignments);
   if (items.length === 0) {
@@ -897,7 +1154,12 @@ async function saveEntry() {
     return;
   }
   for (const item of items) {
-    if (!item.coverBy) {
+    if (item.isSplit) {
+      if (!item.cover1 || !item.cover2) {
+        alert(`يرجى اختيار البديل الأول والثاني لشيفت يوم ${item.dayName} (${item.date}).`);
+        return;
+      }
+    } else if (!item.coverBy) {
       alert(`يرجى اختيار الموظف البديل لشيفت يوم ${item.dayName} (${item.date}).`);
       return;
     }
@@ -910,24 +1172,25 @@ async function saveEntry() {
   const savedOwner = formState.owner;
   const savedLeaveType = formState.leaveType;
   const wasEdit = Boolean(editingRecordId);
-  const savedItems = items.map(i => ({ ...i }));
+  const payloads = new Array();
+  const nowStr = new Date().toLocaleString('ar-EG');
 
   try {
-    const nowStr = new Date().toLocaleString('ar-EG');
     if (editingRecordId) {
-      const item = items[0];
+      const item = items.at(0);
       const payload = {
         date: item.date,
         dayName: item.dayName,
         owner: formState.owner,
         coverBy: item.coverBy,
         leaveType: formState.leaveType,
-        hours: Number(item.hours),
+        hours: Number(item.singleHours),
         shiftId: item.shiftId,
         shiftLabel: item.shiftLabel,
         createdBy: formState.owner,
         updatedAt: nowStr
       };
+      payloads.push(payload);
       await fetch(`${DB_URL}/records/${editingRecordId}.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -935,28 +1198,36 @@ async function saveEntry() {
       });
     } else {
       for (const item of items) {
-        const payload = {
-          date: item.date,
-          dayName: item.dayName,
-          owner: formState.owner,
-          coverBy: item.coverBy,
-          leaveType: formState.leaveType,
-          hours: Number(item.hours),
-          shiftId: item.shiftId,
-          shiftLabel: item.shiftLabel,
-          createdBy: formState.owner,
-          createdAt: nowStr
-        };
+        if (item.isSplit) {
+          payloads.push({
+            date: item.date, dayName: item.dayName, owner: formState.owner, coverBy: item.cover1,
+            leaveType: formState.leaveType, hours: Number(item.hours1), shiftId: item.shiftId,
+            shiftLabel: `${item.shiftLabel} (النصف الأول)`, createdBy: formState.owner, createdAt: nowStr
+          });
+          payloads.push({
+            date: item.date, dayName: item.dayName, owner: formState.owner, coverBy: item.cover2,
+            leaveType: formState.leaveType, hours: Number(item.hours2), shiftId: item.shiftId,
+            shiftLabel: `${item.shiftLabel} (النصف الثاني)`, createdBy: formState.owner, createdAt: nowStr
+          });
+        } else {
+          payloads.push({
+            date: item.date, dayName: item.dayName, owner: formState.owner, coverBy: item.coverBy,
+            leaveType: formState.leaveType, hours: Number(item.hours), shiftId: item.shiftId,
+            shiftLabel: item.shiftLabel, createdBy: formState.owner, createdAt: nowStr
+          });
+        }
+      }
+      for (const p of payloads) {
         await fetch(`${DB_URL}/records.json`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(p)
         });
       }
     }
 
-    const waUrl = buildWhatsAppUrl(savedOwner, savedLeaveType, savedItems, wasEdit);
-    document.getElementById('wa-share-link').href = waUrl;
+    document.getElementById('wa-share-link').href = buildWhatsAppUrl(savedOwner, savedLeaveType, payloads, wasEdit);
+    document.getElementById('wa-notify-title').textContent = "✅ تم حفظ الإجازة بنجاح! أبلغ التيم الآن:";
     closeEntryForm();
     document.getElementById('wa-notify-box').classList.remove('hidden');
     await fetchRecords();
@@ -968,11 +1239,23 @@ async function saveEntry() {
   }
 }
 
+document.getElementById('open-sched-btn').onclick = openFullSchedule;
+
 document.getElementById('open-form-btn').onclick = () => {
-  if (isUnlocked) {
-    openCreateForm();
-  } else {
+  if (isUnlocked) openCreateForm();
+  else {
     pendingAction = { type: 'create' };
+    document.getElementById('auth-section').classList.remove('hidden');
+    document.getElementById('pass-input').value = "";
+    document.getElementById('pass-error').classList.add('hidden');
+    document.getElementById('pass-input').focus();
+  }
+};
+
+document.getElementById('open-swap-btn').onclick = () => {
+  if (isUnlocked) openSwapForm();
+  else {
+    pendingAction = { type: 'swap' };
     document.getElementById('auth-section').classList.remove('hidden');
     document.getElementById('pass-input').value = "";
     document.getElementById('pass-error').classList.add('hidden');
@@ -992,6 +1275,7 @@ function handleVerifyPass() {
     document.getElementById('auth-section').classList.add('hidden');
     if (pendingAction) {
       if (pendingAction.type === 'create') openCreateForm();
+      if (pendingAction.type === 'swap') openSwapForm();
       if (pendingAction.type === 'edit') openEditForm(pendingAction.recId);
       if (pendingAction.type === 'delete') deleteRecord(pendingAction.recId);
       pendingAction = null;
@@ -1007,7 +1291,9 @@ document.getElementById('pass-input').addEventListener('keydown', e => {
 });
 
 document.getElementById('close-form-btn').onclick = closeEntryForm;
+document.getElementById('close-swap-btn').onclick = closeEntryForm;
 document.getElementById('save-entry-btn').onclick = saveEntry;
+document.getElementById('save-swap-btn').onclick = saveSwapEntry;
 document.getElementById('start-date').onchange = updateDetectedShifts;
 document.getElementById('end-date').onchange = updateDetectedShifts;
 document.getElementById('edit-date').onchange = updateDetectedShifts;
@@ -1021,3 +1307,4 @@ setInterval(fetchRecords, 30000);
 </script>
 </body>
 </html>
+
